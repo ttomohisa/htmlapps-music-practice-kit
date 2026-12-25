@@ -43,8 +43,8 @@ test('existing build information is unique and the final Help body item, not pag
   const help = source.match(/<dialog\b[^>]*id="helpDialog"[^>]*>([\s\S]*?)<\/dialog>/)?.[1] || '';
   assert.doesNotMatch(main, /data-i18n="buildInfo"|id="buildInfo"/);
   assert.doesNotMatch(source.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/)[0], /id="buildInfo"/);
-  assert.match(help, /<details class="build-details">\s*<summary data-i18n="buildInfo">[\s\S]*?<\/details>\s*(?:<!-- APP:HELP:END -->\s*)?<\/div>\s*$/);
-  for (const id of ['buildVersion', 'builtAt', 'dependencyCount']) assert.equal(source.split(`id="${id}"`).length, 2, id);
+ assert.match(help, /<details class="build-details" data-bk-about>\s*<summary>[\s\S]*?data-bk-copy[\s\S]*?<\/details>\s*<\/div>\s*$/);
+  for (const marker of ['data-bk-about>', 'data-bk-info ', 'id="dependencyCount"', 'data-bk-license>']) assert.equal(source.split(marker).length, 2, marker);
 });
 
 test('exact local-processing label uses the canonical English wording', () => assert.match(source, /privacyStrip: 'Fully local processing'/));

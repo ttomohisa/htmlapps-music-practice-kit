@@ -2,6 +2,9 @@
 
 ## Unreleased — mobile Help layout
 
+- Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
+- Add a version-only copy action with a manual fallback when clipboard access is denied.
+
 - Hide the informational footer at 680px and below; move existing build information to the end of Help without changing functional bottom controls.
 - Preserve localized build values, keyboard access, and existing visibility policies; standardize the exact local-processing label.
 

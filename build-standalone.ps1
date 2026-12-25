@@ -44,6 +44,7 @@ foreach ($placeholder in $placeholders) {
 }
 
 $generatedAt = [DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ')
+$source = & (Join-Path $Root 'scripts/expand-app-info.ps1') -Template $source -Timestamp $generatedAt
 $buildManifest = [ordered]@{
   appName = $config.name
   appVersion = $config.version

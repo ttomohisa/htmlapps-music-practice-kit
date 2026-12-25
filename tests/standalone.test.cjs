@@ -10,7 +10,13 @@ const html = fs.readFileSync(path.join(root, 'dist/index.html'), 'utf8');
 
 test('built HTML contains the current source, and the Browser Kitty alias is byte-identical', () => {
   const normalize = text => text.replace(/const APP_CONFIG = .*;/, 'const APP_CONFIG = CONFIG;').replace(/const BUILD_MANIFEST = .*;/, 'const BUILD_MANIFEST = MANIFEST;').replace(/const EMBEDDED_ASSET_BUNDLE_BASE64 = .*;/, 'const EMBEDDED_ASSET_BUNDLE_BASE64 = ASSETS;');
-  assert.equal(normalize(html), normalize(source));
+  const when = JSON.parse(html.match(/const BUILD_MANIFEST = (.*);/)[1]).generatedAtUtc;
+  const script = "$t=[IO.File]::ReadAllText((Join-Path $PWD 'src/index.template.html'));" +
+    "$s=& ./scripts/expand-app-info.ps1 -Template $t -Timestamp $env:APP_TEST_TIMESTAMP;" +
+    "[Console]::Write([Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($s)))";
+  const assembled = require('node:child_process').execFileSync('pwsh',['-NoProfile','-Command',script],
+    {cwd:root, env:{...process.env, APP_TEST_TIMESTAMP:when}, encoding:'utf8'});
+  assert.equal(normalize(html).replace(/\r/g,''), normalize(Buffer.from(assembled, 'base64').toString('utf8')).replace(/\r/g,''));
   assert.deepEqual(fs.readFileSync(path.join(root, 'music-practice-kit.html')), Buffer.from(html));
 });
 
