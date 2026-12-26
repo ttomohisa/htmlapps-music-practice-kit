@@ -153,7 +153,7 @@
     }
     .panel-title { margin: 0; font-size: 18px; letter-spacing: -.02em; }
     .panel-subtitle { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
-    .head-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .head-actions { min-width: 0; max-width: 100%; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
     .status-pill {
       display: inline-flex;
       align-items: center;
@@ -167,6 +167,7 @@
       font-size: 11px;
       font-weight: 680;
     }
+    #micStatusText { min-width: 0; overflow-wrap: anywhere; }
     .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--line-strong); }
     .status-pill.active { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 24%, var(--line)); background: var(--accent-soft); }
     .status-pill.active .status-dot { background: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent); }
@@ -322,7 +323,7 @@
     .play-disc:hover { background: var(--accent-hover); }
     .play-disc svg { width: 36px; height: 36px; }
     .metro-center { text-align: center; }
-    .bpm-display { display: flex; align-items: baseline; justify-content: center; gap: 10px; line-height: 1; }
+    .bpm-display { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 10px; line-height: 1; }
     .bpm-note { font-size: clamp(30px, 4vw, 46px); font-weight: 500; line-height: 1; color: var(--muted); margin-right: 4px; }
     .bpm-number { font-size: clamp(60px, 8vw, 86px); font-weight: 820; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
     .bpm-unit { color: var(--muted); font-size: 16px; font-weight: 720; }
@@ -580,7 +581,7 @@
 
     @media (max-width: 390px) {
       .secure-badge { display: none; }
-      .head-actions .status-pill { max-width: 112px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .head-actions .status-pill { max-width: 100%; min-width: 0; white-space: normal; }
       .form-grid, .form-grid.three { grid-template-columns: 1fr; }
       .timer-display-wrap { align-items: flex-start; }
       .timer-ring { width: 88px; height: 88px; }
@@ -844,8 +845,8 @@
             </select>
           </div>
           <div class="switch-row">
-            <div class="switch-copy"><strong data-i18n="accentFirst">1拍目をアクセント</strong><span data-i18n="accentHint">小節頭を高い音で強調</span></div>
-            <label class="switch"><input id="accentToggle" type="checkbox" checked><span class="switch-track"></span></label>
+            <div class="switch-copy"><strong id="accentToggleCaption" data-i18n="accentFirst">1拍目をアクセント</strong><span data-i18n="accentHint">小節頭を高い音で強調</span></div>
+            <label class="switch"><input id="accentToggle" aria-labelledby="accentToggleCaption" type="checkbox" checked><span class="switch-track"></span></label>
           </div>
           <div class="control-group">
             <label class="control-label" for="metroVolume" data-i18n="metronomeVolume">音量</label>
@@ -900,7 +901,7 @@
         </div>
         <div class="form-grid" style="margin-top:10px">
           <div class="control-group"><label class="control-label" for="customMinutes" data-i18n="customMinutes">カスタム（分）</label><input class="input-number" id="customMinutes" type="number" inputmode="numeric" min="1" max="180" step="1" value="10"></div>
-          <div class="switch-row"><div class="switch-copy"><strong data-i18n="keepAwake">画面を消さない</strong><span id="wakeSupportText" data-i18n="wakeAuto">対応端末のみ</span></div><label class="switch"><input id="wakeToggle" type="checkbox"><span class="switch-track"></span></label></div>
+          <div class="switch-row"><div class="switch-copy"><strong id="wakeToggleCaption" data-i18n="keepAwake">画面を消さない</strong><span id="wakeSupportText" data-i18n="wakeAuto">対応端末のみ</span></div><label class="switch"><input id="wakeToggle" aria-labelledby="wakeToggleCaption" type="checkbox"><span class="switch-track"></span></label></div>
         </div>
         <div class="card-actions"><button class="button primary" id="timerStartButton" type="button" data-i18n="start">開始</button><button class="button" id="timerResetButton" type="button" data-i18n="reset">リセット</button></div>
       </section>
