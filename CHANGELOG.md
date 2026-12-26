@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.5 - 2026-12-26
+
+- Name the accent and wake switches and wrap microphone status and BPM units at large text sizes.
+
 ## Unreleased — mobile Help layout
 
 - Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.

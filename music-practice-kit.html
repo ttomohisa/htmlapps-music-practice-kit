@@ -153,7 +153,7 @@
     }
     .panel-title { margin: 0; font-size: 18px; letter-spacing: -.02em; }
     .panel-subtitle { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
-    .head-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .head-actions { min-width: 0; max-width: 100%; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
     .status-pill {
       display: inline-flex;
       align-items: center;
@@ -167,6 +167,7 @@
       font-size: 11px;
       font-weight: 680;
     }
+    #micStatusText { min-width: 0; overflow-wrap: anywhere; }
     .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--line-strong); }
     .status-pill.active { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 24%, var(--line)); background: var(--accent-soft); }
     .status-pill.active .status-dot { background: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent); }
@@ -322,7 +323,7 @@
     .play-disc:hover { background: var(--accent-hover); }
     .play-disc svg { width: 36px; height: 36px; }
     .metro-center { text-align: center; }
-    .bpm-display { display: flex; align-items: baseline; justify-content: center; gap: 10px; line-height: 1; }
+    .bpm-display { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 10px; line-height: 1; }
     .bpm-note { font-size: clamp(30px, 4vw, 46px); font-weight: 500; line-height: 1; color: var(--muted); margin-right: 4px; }
     .bpm-number { font-size: clamp(60px, 8vw, 86px); font-weight: 820; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
     .bpm-unit { color: var(--muted); font-size: 16px; font-weight: 720; }
@@ -580,7 +581,7 @@
 
     @media (max-width: 390px) {
       .secure-badge { display: none; }
-      .head-actions .status-pill { max-width: 112px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .head-actions .status-pill { max-width: 100%; min-width: 0; white-space: normal; }
       .form-grid, .form-grid.three { grid-template-columns: 1fr; }
       .timer-display-wrap { align-items: flex-start; }
       .timer-ring { width: 88px; height: 88px; }
@@ -844,8 +845,8 @@
             </select>
           </div>
           <div class="switch-row">
-            <div class="switch-copy"><strong data-i18n="accentFirst">1拍目をアクセント</strong><span data-i18n="accentHint">小節頭を高い音で強調</span></div>
-            <label class="switch"><input id="accentToggle" type="checkbox" checked><span class="switch-track"></span></label>
+            <div class="switch-copy"><strong id="accentToggleCaption" data-i18n="accentFirst">1拍目をアクセント</strong><span data-i18n="accentHint">小節頭を高い音で強調</span></div>
+            <label class="switch"><input id="accentToggle" aria-labelledby="accentToggleCaption" type="checkbox" checked><span class="switch-track"></span></label>
           </div>
           <div class="control-group">
             <label class="control-label" for="metroVolume" data-i18n="metronomeVolume">音量</label>
@@ -900,7 +901,7 @@
         </div>
         <div class="form-grid" style="margin-top:10px">
           <div class="control-group"><label class="control-label" for="customMinutes" data-i18n="customMinutes">カスタム（分）</label><input class="input-number" id="customMinutes" type="number" inputmode="numeric" min="1" max="180" step="1" value="10"></div>
-          <div class="switch-row"><div class="switch-copy"><strong data-i18n="keepAwake">画面を消さない</strong><span id="wakeSupportText" data-i18n="wakeAuto">対応端末のみ</span></div><label class="switch"><input id="wakeToggle" type="checkbox"><span class="switch-track"></span></label></div>
+          <div class="switch-row"><div class="switch-copy"><strong id="wakeToggleCaption" data-i18n="keepAwake">画面を消さない</strong><span id="wakeSupportText" data-i18n="wakeAuto">対応端末のみ</span></div><label class="switch"><input id="wakeToggle" aria-labelledby="wakeToggleCaption" type="checkbox"><span class="switch-track"></span></label></div>
         </div>
         <div class="card-actions"><button class="button primary" id="timerStartButton" type="button" data-i18n="start">開始</button><button class="button" id="timerResetButton" type="button" data-i18n="reset">リセット</button></div>
       </section>
@@ -945,7 +946,7 @@
 
   <footer data-bk-footer>
     <div class="footer-inner">
-      <div class="footer-meta"><span>v1.0.4</span><span aria-hidden="true">·</span><span><span data-bk-ja>アプリ本体</span><span data-bk-en>App license</span> MIT License</span></div>
+      <div class="footer-meta"><span>v1.0.5</span><span aria-hidden="true">·</span><span><span data-bk-ja>アプリ本体</span><span data-bk-en>App license</span> MIT License</span></div>
       <a class="footer-link" href="https://github.com/ttomohisa/htmlapps-music-practice-kit" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82a9.6 9.6 0 0 1 2.5.34c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a>
     </div>
   </footer>
@@ -983,9 +984,9 @@
           <svg class="about-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </summary>
         <dl class="about-list">
-          <div class="about-row"><dt><span data-bk-ja>バージョン</span><span data-bk-en>Version</span></dt><dd id="buildVersion">1.0.4</dd></div>
+          <div class="about-row"><dt><span data-bk-ja>バージョン</span><span data-bk-en>Version</span></dt><dd id="buildVersion">1.0.5</dd></div>
           <div class="about-row"><dt><span data-bk-ja>本体ライセンス</span><span data-bk-en>App license</span></dt><dd>MIT License</dd></div>
-          <div class="about-row"><dt><span data-bk-ja>生成日時</span><span data-bk-en>Built</span></dt><dd id="builtAt">2026-12-25 08:15 UTC</dd></div>
+          <div class="about-row"><dt><span data-bk-ja>生成日時</span><span data-bk-en>Built</span></dt><dd id="builtAt">2026-12-26 02:16 UTC</dd></div>
           <div class="about-row"><dt><span data-bk-ja>同梱ライブラリ数</span><span data-bk-en>Bundled libraries</span></dt><dd><span id="dependencyCount"></span></dd></div>
         </dl>
         <details class="license-details" data-bk-license>
@@ -1012,7 +1013,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre>
         </details>
-        <div data-bk-info data-name="Music Practice Kit" data-version="1.0.4" data-built="2026-12-25 08:15 UTC" data-revision="" data-variant="">
+        <div data-bk-info data-name="Music Practice Kit" data-version="1.0.5" data-built="2026-12-26 02:16 UTC" data-revision="" data-variant="">
           <p class="bk-credit">Copyright (c) 2026 ttomohisa</p>
           <div class="bk-source"><span data-bk-ja>ソースコード</span><span data-bk-en>Source code</span><a data-bk-source href="https://github.com/ttomohisa/htmlapps-music-practice-kit" rel="noopener noreferrer" target="_blank">https://github.com/ttomohisa/htmlapps-music-practice-kit</a></div>
           <div class="bk-actions">
@@ -1032,8 +1033,8 @@ SOFTWARE.</pre>
     (() => {
       'use strict';
 
-      const APP_CONFIG = {"$schema":"./schemas/app-config.schema.json","name":"Music Practice Kit","slug":"music-practice-kit","version":"1.0.4","description":"A local-first tuner, metronome, drone, timer, recorder, and spectrum toolkit for instrument practice.","author":"ttomohisa","license":"MIT","languages":["ja","en"],"build":{"output":"dist/index.html","selfExtract":{"output":"dist/index.self-extract.html"},"blockRuntimeNetwork":true}};
-      const BUILD_MANIFEST = {"appName":"Music Practice Kit","appVersion":"1.0.4","generatedAtUtc":"2026-12-25T08:15:14Z","dependencyCount":0,"dependencies":[]};
+      const APP_CONFIG = {"$schema":"./schemas/app-config.schema.json","name":"Music Practice Kit","slug":"music-practice-kit","version":"1.0.5","description":"A local-first tuner, metronome, drone, timer, recorder, and spectrum toolkit for instrument practice.","author":"ttomohisa","license":"MIT","languages":["ja","en"],"build":{"output":"dist/index.html","selfExtract":{"output":"dist/index.self-extract.html"},"blockRuntimeNetwork":true}};
+      const BUILD_MANIFEST = {"appName":"Music Practice Kit","appVersion":"1.0.5","generatedAtUtc":"2026-12-26T02:16:20Z","dependencyCount":0,"dependencies":[]};
       const EMBEDDED_ASSET_BUNDLE_BASE64 = 'eyJkZXBlbmRlbmNpZXMiOnt9fQ==';
 
       function decodeBase64Utf8(base64) {

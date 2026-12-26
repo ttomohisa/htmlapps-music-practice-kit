@@ -249,3 +249,7 @@ Node.js 18+ is required for the dependency-free tests. Run `node --test` after b
 ## Version and licensing
 
 In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard.
+
+## v1.0.5
+
+Name the accent and wake switches and wrap microphone status and BPM units at large text sizes.
