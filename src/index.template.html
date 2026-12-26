@@ -146,6 +146,7 @@
     .panel + .panel, .practice-grid, .build-details { margin-top: 14px; }
     .panel-head {
       display: flex;
+      flex-wrap: wrap;
       align-items: flex-start;
       justify-content: space-between;
       gap: 16px;
@@ -167,7 +168,7 @@
       font-size: 11px;
       font-weight: 680;
     }
-    #micStatusText { min-width: 0; overflow-wrap: anywhere; }
+    #micStatusText, #metroStatusText { min-width: 0; overflow-wrap: anywhere; }
     .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--line-strong); }
     .status-pill.active { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 24%, var(--line)); background: var(--accent-soft); }
     .status-pill.active .status-dot { background: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent); }
@@ -294,9 +295,11 @@
     .ref-input { max-width: 110px; text-align: right; font-variant-numeric: tabular-nums; }
     .mic-main-button { min-width: 168px; min-height: 50px; border-radius: 14px; }
     .level-wrap { display: flex; align-items: center; gap: 9px; }
+    /* Native range inputs in Firefox use a font-relative intrinsic width. */
+    .level-wrap input[type="range"], .range-row input[type="range"] { flex: 1 1 0; min-width: 0; }
     .level-track { flex: 1; height: 8px; overflow: hidden; border-radius: 999px; background: var(--surface-muted); }
     .level-fill { width: 0%; height: 100%; border-radius: inherit; background: var(--accent); transition: width .08s linear; }
-    .level-value { width: 42px; text-align: right; color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+    .level-value { min-width: 42px; flex: none; text-align: right; color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
     .micro-hint { margin: 12px 0 0; color: var(--muted); font-size: 11px; text-align: center; }
 
     .metronome-body { padding: 18px 20px 20px; }
@@ -386,11 +389,11 @@
     .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .form-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .range-row { display: flex; align-items: center; gap: 10px; }
-    .range-row input[type="range"] { flex: 1; accent-color: var(--accent); }
-    .range-value { width: 52px; color: var(--muted); font-size: 11px; text-align: right; font-variant-numeric: tabular-nums; }
+    .range-row input[type="range"] { accent-color: var(--accent); }
+    .range-value { min-width: 52px; flex: none; color: var(--muted); font-size: 11px; text-align: right; font-variant-numeric: tabular-nums; }
     .card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 
-    .timer-display-wrap { display: flex; align-items: center; gap: 18px; }
+    .timer-display-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
     .timer-ring { position: relative; width: 118px; height: 118px; flex: 0 0 auto; }
     .timer-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
     .timer-ring circle { fill: none; stroke-width: 8; }
@@ -404,7 +407,7 @@
     .record-stage { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center; }
     .record-status { min-width: 0; }
     .record-clock { font-size: 32px; font-weight: 790; font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
-    .record-detail { color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .record-detail { color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
     .record-button { min-width: 130px; min-height: 50px; }
     .record-button.recording { border-color: var(--danger); background: var(--danger); color: #fff; }
     .record-playback { margin-top: 13px; padding-top: 13px; border-top: 1px solid var(--line); }

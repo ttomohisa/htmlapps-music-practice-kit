@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.6 - 2026-12-26
+
+- Keep sensitivity and volume sliders and their values in view at large text sizes. The tracks fit the available width in Firefox and remain adjustable with the keyboard.
+
 ## 1.0.5 - 2026-12-26
 
 - Name the accent and wake switches and wrap microphone status and BPM units at large text sizes.

@@ -185,3 +185,7 @@ Do not persist microphone permission, device IDs as a hard requirement, audio bu
 ## v1.0.5 — Interaction requirements
 
 Name the accent and wake switches and wrap microphone status and BPM units at large text sizes.
+
+## v1.0.6 — Interaction requirements
+
+Keep sensitivity and volume sliders and their values in view at large text sizes. The tracks fit the available width in Firefox and remain adjustable with the keyboard.

@@ -253,3 +253,9 @@ In Help, open **About this app** for the version, UTC build time, full app licen
 ## v1.0.5
 
 Name the accent and wake switches and wrap microphone status and BPM units at large text sizes.
+
+## v1.0.6
+
+Keep sensitivity and volume sliders and their values in view at large text sizes. The tracks fit the available width in Firefox and remain adjustable with the keyboard.
+
+With Playwright installed, run `node scripts/verify-ux.cjs firefox` after building to test enlarged text and controls in both languages.
