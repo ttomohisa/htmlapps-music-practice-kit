@@ -102,13 +102,13 @@ Hiding the page or interrupted audio pauses metronome playback. Returning repeat
 
 1. Open the practice tools and choose a note from C2 to B5.
 2. Select sine or triangle waveform.
-3. Start the drone and adjust the output volume.
+3. Set the drone volume before or during playback. At 0% the drone is silent and the metronome can keep playing.
 4. The drone frequency follows the selected A4 reference pitch.
 
 ### Practice timer
 
-1. Choose 5 / 10 / 15 / 30 minutes or enter a custom duration.
-2. Start, pause, resume, or reset the timer as needed.
+1. Choose 5 / 10 / 15 / 30 minutes or enter a whole number from 1 to 180. Invalid entries leave the previous setting and remaining time intact.
+2. Start, pause, resume, or reset the timer. Pause before changing the duration. Changing it resets the countdown.
 3. A short chime plays when the session ends.
 4. Where supported, Screen Wake Lock can keep the display awake while the timer is running.
 
@@ -240,7 +240,7 @@ Licensed under the [MIT License](LICENSE).
 
 ### Automated regression tests
 
-Node.js 18+ is required for the dependency-free tests. Run `node --test` after building. Repository checks run the metronome/controller tests; standalone verification checks generated JavaScript, translations, offline constraints, the gzip payload, and the root Browser Kitty alias.
+Run `node --test` after building with Node.js 18+ and PowerShell 7 (`pwsh`) on your PATH. The tests cover playback, timers, saved preferences, translations, generated JavaScript, offline constraints, the gzip payload and the root Browser Kitty alias.
 
 ## Catalog metadata
 
@@ -258,4 +258,8 @@ Name the accent and wake switches and wrap microphone status and BPM units at la
 
 Keep sensitivity and volume sliders and their values in view at large text sizes. The tracks fit the available width in Firefox and remain adjustable with the keyboard.
 
-With Playwright installed, run `node scripts/verify-ux.cjs firefox` after building to test enlarged text and controls in both languages.
+## v1.0.7
+
+On phones, notifications temporarily replace the title in the header so TAP and volume controls stay visible. The bottom navigation follows the current section as you scroll, including the spectrum at the end of Practice.
+
+With Playwright installed, run `node scripts/verify-ux.cjs firefox` after building to check enlarged text, accessible names, phone navigation, timer controls and notifications in both languages. You can also use `chromium` or `webkit`.

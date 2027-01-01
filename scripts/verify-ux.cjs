@@ -5,8 +5,68 @@ const { pathToFileURL } = require('node:url')
 const path = require('node:path')
 const { chromium, firefox, webkit } = require('playwright')
 const engine = process.argv[2] || 'chromium'
-const sizes = [[320, 680], [360, 800], [375, 810], [390, 844], [430, 932], [1360, 900]]
+const sizes = [[320, 568], [320, 680], [360, 640], [360, 800], [375, 810], [390, 844], [430, 932], [1360, 900]]
 const entry = path.resolve(__dirname, '..', 'dist', 'index.html')
+
+async function checkNames(page, ja, mobile) {
+  const named = async (role, name) => {
+    assert.equal(await page.getByRole(role, { name, exact: true }).count(), 1, name)
+  }
+  await named('slider', ja ? '入力感度' : 'Input sensitivity')
+  await named('checkbox', ja ? '1拍目をアクセント' : 'Accent first beat')
+  await named('checkbox', ja ? '画面を消さない' : 'Keep screen awake')
+  for (const n of [1, 5]) {
+    await named('button', ja ? 'BPMを' + n + '下げる' : 'Decrease BPM by ' + n)
+    await named('button', ja ? 'BPMを' + n + '上げる' : 'Increase BPM by ' + n)
+  }
+  if (mobile) await named('navigation', ja ? 'メインナビゲーション' : 'Primary')
+}
+
+async function checkMobilePractice(page) {
+  const header = page.locator('.app-header')
+  const headerHeight = (await header.boundingBox()).height
+  const current = target => page.locator('.bottom-nav .active[aria-current="location"][data-target="' + target + '"]').waitFor()
+  const navigate = async target => {
+    await page.locator('.bottom-nav [data-target="' + target + '"]').tap()
+    await current(target)
+  }
+  const checkToast = async () => {
+    const notice = await page.locator('#toast.show').boundingBox()
+    const actions = await page.locator('.header-actions').boundingBox()
+    assert.equal((await header.boundingBox()).height, headerHeight, 'Toast must not move the controls')
+    assert.ok(notice && notice.y >= 0 && notice.y + notice.height <= headerHeight, 'Toast fits above the practice controls')
+    assert.ok(notice.x >= 0 && notice.x + notice.width <= actions.x, 'Toast leaves header actions available')
+  }
+  await navigate('metronomeSection')
+  const play = page.locator('#metroPlayButton')
+  const tap = page.locator('#tapButton')
+  await play.tap()
+  assert.equal(await play.getAttribute('aria-pressed'), 'true')
+  await checkToast()
+  const box = await tap.boundingBox()
+  assert.ok(box.y >= headerHeight && box.y + box.height <= (await page.locator('.bottom-nav').boundingBox()).y, 'TAP fits between header and navigation')
+  for (let i = 0; i < 3; i++) await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
+  assert.match(await page.locator('#tapHelp').innerText(), /^3(回| taps) · \d+ BPM$/)
+  await checkToast()
+  await play.tap()
+  await navigate('practiceSection')
+  await page.locator('#timerStartButton').evaluate(el => el.scrollIntoView({ block: 'center' }))
+  const minutes = page.locator('#customMinutes')
+  await minutes.fill('25')
+  await minutes.blur()
+  await minutes.fill('0')
+  await minutes.blur()
+  assert.equal(await minutes.inputValue(), '25')
+  await checkToast()
+  await page.locator('#timerStartButton').tap()
+  assert.equal(await page.locator('#timerPresets button:disabled, #customMinutes:disabled').count(), 5)
+  await page.locator('#timerResetButton').tap()
+  assert.equal(await page.locator('#timerPresets button:disabled, #customMinutes:disabled').count(), 0)
+  await navigate('tunerSection')
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  await current('practiceSection')
+  await navigate('tunerSection')
+}
 
 async function run() {
   const browser = await ({ chromium, firefox, webkit })[engine].launch()
@@ -52,6 +112,13 @@ async function run() {
           }
           await page.evaluate(() => document.fonts.ready)
           await check()
+          if (touch) await checkMobilePractice(page)
+          const ja = language.startsWith('ja')
+          await checkNames(page, ja, touch)
+          await press(lang)
+          await checkNames(page, !ja, touch)
+          await press(lang)
+          await checkNames(page, ja, touch)
           if (width <= 430) {
             await page.evaluate(() => {
               const sizes = Array.from(document.querySelectorAll('*'))

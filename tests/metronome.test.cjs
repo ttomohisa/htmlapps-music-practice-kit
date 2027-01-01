@@ -21,7 +21,7 @@ function loadApp(saved = {}, options = {}) {
     getBoundingClientRect() { return { width: 300, height: 100 }; }
     fire(type) { this.events[type]?.({ target: this }); }
   }
-  for (const match of source.matchAll(/<[^>]+(?:\bid|\bdata-i18n(?:-title|-aria-label)?)="[^"]*"[^>]*>/g)) {
+  for (const match of source.matchAll(/<[^>]+(?:\bid|\bdata-minutes|\bdata-i18n(?:-title|-aria-label)?)="[^"]*"[^>]*>/g)) {
     const id = match[0].match(/\bid="([^"]+)"/)?.[1] || `anonymous-${elements.size}`;
     const element = new Element(id);
     for (const attr of match[0].matchAll(/([\w-]+)="([^"]*)"/g)) {
@@ -30,7 +30,16 @@ function loadApp(saved = {}, options = {}) {
     }
     elements.set(id, element);
   }
-  const document = { visibilityState: 'visible', documentElement: { lang: 'en' }, querySelector: s => elements.get(s.slice(1)), querySelectorAll: s => s === '#beatDots .beat-dot' ? elements.get('beatDots').children : /^\[data-i18n/.test(s) ? [...elements.values()].filter(e => e.attrs[s.slice(1, -1)]) : [], createElement: () => new Element(), getElementById: id => elements.get(id), addEventListener: (k, fn) => documentEvents[k] = fn };
+  const document = {
+    visibilityState: 'visible', documentElement: { lang: 'en' }, querySelector: s => elements.get(s.slice(1)),
+    querySelectorAll(s) {
+      if (s === '#beatDots .beat-dot') return elements.get('beatDots').children;
+      if (s === '#timerPresets .chip') return [...elements.values()].filter(e => e.dataset.minutes);
+      if (s.startsWith('[data-i18n')) return [...elements.values()].filter(e => e.attrs[s.slice(1, -1)]);
+      return [];
+    },
+    createElement: () => new Element(), getElementById: id => elements.get(id), addEventListener: (k, fn) => documentEvents[k] = fn
+  };
   const faults = {};
   function boundary(name) { if (faults[name]) throw new Error(`Injected ${name} failure`); }
   const ctx = {
@@ -126,6 +135,17 @@ test('the first TAP immediately exits ramp; three taps still measure the normal 
   assert.equal(h.app.settings.bpm, 120);
 });
 
+test('TAP displays the measured count and tempo in the current language and resets the hint on switch', () => {
+  const h = loadApp({ language: 'ja' });
+  h.app.applyLanguage();
+  for (const [time, result, hint] of [[0, '3回 · 120 BPM', /Tap at least/], [4, '3 taps · 120 BPM', /3回以上/]]) {
+    for (const offset of [0, .5, 1]) { h.advance(time + offset); h.app.handleTap(); }
+    assert.equal(h.elements.get('tapHelp').textContent, result);
+    h.elements.get('languageButton').fire('click');
+    assert.match(h.elements.get('tapHelp').textContent, hint);
+  }
+});
+
 test('slider and stepper use the currently audible ramp BPM when returning to manual mode', () => {
   const h = rampFixture(); h.app.startMetronome(); h.tickUntil(.2);
   h.elements.get('bpmPlus1').fire('click'); assert.equal(h.app.settings.bpm, 61); assert.equal(h.app.settings.rampEnabled, false);
@@ -160,6 +180,47 @@ test('invalid saved ramp/meter values are normalized to finite bounded integers'
   assert.equal(s.rampStartBpm, 60); assert.equal(s.rampTargetBpm, 60); assert.equal(s.rampIncrement, 1); assert.equal(s.rampEveryBars, 2);
   const bad = loadApp({ rampStartBpm: 'oops', rampTargetBpm: 999, rampIncrement: 999, rampEveryBars: 999 }).app.settings;
   assert.equal(bad.rampStartBpm, 60); assert.equal(bad.rampTargetBpm, 300); assert.equal(bad.rampIncrement, 270); assert.equal(bad.rampEveryBars, 64);
+});
+
+test('corrupt preferences fall back independently and unknown data is not saved again', () => {
+  const h = loadApp({
+    language: 'ja', referencePitch: 'nope', tunerMode: 'banjo', noiseGate: 'x', droneMidi: 999,
+    droneWave: 'sawtooth', droneVolume: 9, metroVolume: 4, timerMinutes: 0, bpm: 94,
+    accent: 'false', keepAwake: 1, recordingBlob: 'discard', deviceId: 'discard'
+  });
+  h.app.initControls(); h.app.applyLanguage();
+  assert.deepEqual(h.saved(), { ...loadApp().app.settings, language: 'ja', bpm: 94 });
+  assert.equal(h.elements.get('referencePitch').value, '440.0');
+  assert.equal(h.elements.get('noiseGateValue').textContent, '82%');
+  assert.equal(h.elements.get('metroVolumeValue').textContent, '65%');
+  assert.equal(h.elements.get('droneVolumeValue').textContent, '34%');
+  assert.equal(h.elements.get('droneFrequencyPill').textContent, 'A3 · 220.0 Hz');
+  h.elements.get('languageButton').fire('click');
+  h.elements.get('timerStartButton').fire('click');
+  h.app.startMetronome();
+  assert.equal(h.document.documentElement.lang, 'en');
+  assert.equal(h.intervals.size, 2);
+});
+
+test('invalid preference types, bounds and inherited instrument names cannot break startup', () => {
+  const h = loadApp({
+    language: 'fr', referencePitch: 451, tunerMode: 'constructor', noiseGate: -1, droneMidi: 42.5,
+    droneWave: null, droneVolume: -1, metroVolume: -1, timerMinutes: 1.5, bpm: { toString: 1 }
+  });
+  h.app.initControls(); h.app.applyLanguage();
+  assert.deepEqual(h.saved(), { ...loadApp().app.settings });
+});
+
+test('valid instrument, timer, volume and switch preferences survive reload at both limits', () => {
+  for (const values of [
+    { referencePitch: 430, noiseGate: .004, droneMidi: 36, droneVolume: 0, metroVolume: 0, timerMinutes: 1 },
+    { referencePitch: 450, noiseGate: .08, droneMidi: 83, droneVolume: .35, metroVolume: 1, timerMinutes: 180 }
+  ]) {
+    const saved = { ...values, language: 'ja', tunerMode: 'bass', droneWave: 'triangle', accent: false, keepAwake: true };
+    const h = loadApp(saved);
+    h.app.initControls(); h.app.applyLanguage();
+    assert.deepEqual(h.saved(), { ...loadApp().app.settings, ...saved });
+  }
 });
 
 test('ramp controls have bounded labels, expose progress, and never start on load', () => {
@@ -245,6 +306,49 @@ test('stopping metronome leaves an independent drone running and drone stops nor
   assert.equal(drone.frequency.value, 220);
   h.app.startMetronome(); h.tickUntil(.2); h.app.stopMetronome(false); assert.equal(drone.stopTime, undefined);
   h.app.stopDrone(false); close(drone.stopTime, .32);
+});
+
+test('a muted drone starts, changes pitch and stops without scheduling positive gain', () => {
+  const h = loadApp({ droneVolume: 0 });
+  h.app.initControls();
+  h.app.startDrone();
+  const [gain] = h.gains, [oscillator] = h.nodes;
+  assert.equal(h.elements.get('droneVolumeValue').textContent, '0%');
+  assert.deepEqual(gain.calls, [{ method: 'setValueAtTime', args: [0, 0] }]);
+  h.advance(.2);
+  const note = h.elements.get('droneNote');
+  note.value = '69'; note.fire('change');
+  assert.equal(oscillator.frequency.value, 440);
+  h.app.stopDrone();
+  assert.ok(gain.calls.filter(call => call.method !== 'cancelScheduledValues').every(call => call.args[0] === 0));
+  assert.equal(oscillator.stopTime, .2);
+  oscillator.onended();
+  assert.ok(oscillator.disconnected && gain.disconnected);
+});
+
+test('muting during drone fade-in cancels the ramp, unmuting fades back in and the metronome keeps playing', () => {
+  const h = loadApp();
+  h.app.startMetronome();
+  h.app.startDrone();
+  const [click, drone] = h.gains;
+  const clickCalls = click.calls.length;
+  assert.deepEqual(drone.calls.at(-1), { method: 'exponentialRampToValueAtTime', args: [.12, .05] });
+  h.advance(.01);
+  const volume = h.elements.get('droneVolume');
+  volume.value = '0'; volume.fire('input');
+  assert.equal(h.elements.get('droneVolumeValue').textContent, '0%');
+  assert.deepEqual(drone.calls.slice(-2), [
+    { method: 'cancelScheduledValues', args: [.01] },
+    { method: 'setValueAtTime', args: [0, .01] }
+  ]);
+  h.advance(.1);
+  volume.value = '0.35'; volume.fire('input');
+  assert.deepEqual(drone.calls.at(-1), { method: 'setTargetAtTime', args: [.35, .1, .025] });
+  h.app.stopDrone();
+  assert.equal(click.calls.length, clickCalls);
+  assert.equal(h.app.running, true);
+  h.tickUntil(.6);
+  assert.equal(h.gains.length, 3, 'the next click was scheduled');
 });
 
 test('existing tuner pitch detector still detects reference tones without microphone access', () => {
@@ -472,6 +576,55 @@ test('late audio resume after stopping cannot recreate a canceled metronome', as
   h.ctx.resume = () => new Promise(resolvePromise => { resolve = resolvePromise; });
   h.app.startMetronome(); h.app.stopMetronome(false); resolve(); await Promise.resolve();
   h.contextState('running'); h.tickUntil(3); assertStopped(h); assert.equal(h.nodes.length, 0);
+});
+
+test('invalid minutes preserve the paused countdown and show a localized reason', () => {
+  const h = loadApp({ language: 'ja', timerMinutes: 25 });
+  h.app.initControls(); h.app.applyLanguage();
+  const input = h.elements.get('customMinutes'), start = h.elements.get('timerStartButton');
+  start.fire('click'); h.advance(11); start.fire('click');
+  for (const reason of [/1〜180.*整数/, /whole number.*1.*180/]) {
+    for (const value of ['', '0', '-1', '1.5', '181', 'nope']) {
+      input.value = value; input.fire('change');
+      assert.equal(Number(input.value), 25);
+      assert.equal(h.saved().timerMinutes, 25);
+      assert.equal(h.elements.get('timerDisplay').textContent, '24:49');
+      assert.match(h.elements.get('toast').textContent, reason);
+    }
+    h.elements.get('languageButton').fire('click');
+  }
+  for (const value of [1, 25, 180]) {
+    input.value = String(value); input.fire('change');
+    assert.equal(h.saved().timerMinutes, value);
+    assert.equal(h.elements.get('timerDisplay').textContent, String(value).padStart(2, '0') + ':00');
+  }
+});
+
+test('only a running timer locks presets and minutes, including across pause, reset and completion', () => {
+  const h = loadApp({ timerMinutes: 1 });
+  h.app.initControls();
+  const input = h.elements.get('customMinutes'), start = h.elements.get('timerStartButton');
+  const presets = h.document.querySelectorAll('#timerPresets .chip');
+  assert.equal(presets.length, 4);
+  const locked = expected => [input, ...presets].forEach(el => assert.equal(el.disabled, expected));
+  start.fire('click'); locked(true);
+  const [tick] = h.intervals.values();
+  h.advance(10);
+  presets[0].fire('click'); input.value = '90'; input.fire('change');
+  assert.equal(h.saved().timerMinutes, 1);
+  assert.equal(Number(input.value), 1);
+  assert.ok([...h.intervals.values()].includes(tick));
+  tick();
+  assert.equal(h.elements.get('timerDisplay').textContent, '00:50');
+  start.fire('click'); locked(false);
+  start.fire('click'); locked(true);
+  h.advance(60); [...h.intervals.values()][0](); locked(false);
+  assert.equal(h.elements.get('timerDisplay').textContent, '00:00');
+  assert.equal(h.intervals.size, 0);
+  presets[0].fire('click');
+  assert.equal(h.elements.get('timerDisplay').textContent, '05:00');
+  start.fire('click'); locked(true);
+  h.elements.get('timerResetButton').fire('click'); locked(false);
 });
 
 test('ramp restart leaves an independent timer running and normal timer pause/reset still works', () => {

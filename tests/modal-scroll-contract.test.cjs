@@ -35,8 +35,9 @@ function mobileHelpMedia(width) {
   while (depth && end < css.length) { if (css[end] === '{') depth++; if (css[end] === '}') depth--; end++; }
   return css.slice(start, end - 1);
 }
-test('informational footer hides at 680px without hiding functional controls', () => {
-  assert.match(mobileHelpMedia(680), /(?:^|[}])\s*footer\s*\{[^}]*display:\s*none/);
+test('informational footer hides at 820px and functional navigation appears at 680px', () => {
+  assert.match(mobileHelpMedia(820), /\[data-bk-footer\]\s*\{[^}]*display:\s*none/);
+  assert.match(mobileHelpMedia(680), /\.bottom-nav\s*\{[^}]*display:\s*grid/);
 });
 test('existing build information is unique and the final Help body item, not page chrome', () => {
   const main = source.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] || '';
