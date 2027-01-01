@@ -14,7 +14,7 @@ async function main() {
   try {
     for (const file of ['dist/index.html', 'dist/index.self-extract.html', 'music-practice-kit.html']) {
       for (const language of ['ja', 'en']) {
-        for (const [width, height] of [[1360, 900], [681, 568], [680, 568], [360, 640], [320, 568], [393, 252]]) {
+        for (const [width, height] of [[1360, 900], [821, 640], [820, 640], [681, 568], [680, 568], [360, 640], [320, 568], [393, 252]]) {
           const context = await browser.newContext({ viewport: { width, height }, locale: language, reducedMotion: 'reduce' });
           const page = await context.newPage();
           const errors = [], requests = [];

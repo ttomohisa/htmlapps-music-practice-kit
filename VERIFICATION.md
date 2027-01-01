@@ -1,5 +1,25 @@
 # Verification report
 
+## 1.0.7 — 2027-01-01
+
+Verified on Linux with Node.js 24, PowerShell 7.5.4 and Playwright 1.58.2. The Windows batch entry point delegates to `build-standalone.ps1`. The Linux run used that script with a temporary `powershell.exe` link to `pwsh` for its verification step.
+
+- `scripts/check-repository.ps1`, `build-standalone.ps1`, `scripts/verify-standalone.ps1` and `node --test` passed. All 87 tests passed, including the muted drone, timer validation, TAP and saved settings cases. The root alias and decompressed payload match the readable HTML byte for byte. CSP retains `connect-src 'none'`.
+- `scripts/verify-ux.cjs` checked Japanese and English in Chromium, Firefox and WebKit, including 320×568, 360×640, 390×844 and 1360×900. Checks cover mobile navigation through the spectrum, notifications, accessible names across language switches, enlarged text and keyboard adjustment.
+- `scripts/mobile-help.browser.cjs` checked both releases and the root alias in Chromium. All 48 cases passed, including the 680/681px navigation boundary and 820/821px footer boundary.
+
+Additional offline Chromium checks on the generated files covered the following behavior.
+
+- On both releases, starting the drone at 0% and returning to 0% during playback produced a measured gain of exactly zero. A 48 kHz `OfflineAudioContext` render also had zero peak amplitude across the muted samples, including a mute during the 50 ms fade-in. Unmuting restored the signal, pitch followed A4 and stopping the drone left the metronome running.
+- Invalid settings from issue #14 recovered without losing valid fields. Blank, zero, negative, fractional and over-limit minutes preserved the previous time. The duration controls locked only while running. A one-minute countdown completed in real time and scheduled the chime.
+- A simulated 440 Hz microphone drove the tuner and spectrum. Instrument selection, string locking, recording, playback, WebM download and clearing worked. The microphone connected only to the analyser. Denied or unavailable capture left the other tools usable.
+- A simulated screen wake lock was acquired and released. Denied and unavailable wake locks did not interrupt the timer. The checked sessions had no unexpected network requests or console errors.
+- Smooth scrolling and reduced motion both reached all three phone sections. Keyboard navigation reached the last line of the license and Escape returned focus to Help. Preferences survived a reload, and malformed or unavailable local storage left the app usable.
+
+Phone sizes were emulated. Physical microphones, loudspeaker output, real instruments and device sleep behavior remain unverified.
+
+## Initial build — 2026-08-16
+
 Verified on 2026-08-16 in the build environment:
 
 - Required repository files are present.

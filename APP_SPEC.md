@@ -69,13 +69,14 @@ On smartphones, a safe-area-aware bottom navigation scrolls to Tuner, Metronome,
 - Select note and octave across a practical C2–B5 range.
 - Respect the current A4 reference pitch.
 - Sine and triangle wave choices.
-- Independent volume control.
+- Independent volume control. Starting at 0% or moving to 0% must set gain to exactly zero, even during fade-in. Keep fades at positive volumes and leave the metronome running when the drone stops.
 - Stop oscillator nodes cleanly when disabled.
 
 ## 7. Practice timer requirements
 
 - Quick presets: 5 / 10 / 15 / 30 minutes.
-- Custom minutes from 1–180.
+- Accept whole minutes from 1–180. Invalid input restores the previous duration, preserves the countdown and shows a localized explanation.
+- Disable both presets and custom minutes while running. Allow changes after pause, reset or completion.
 - Start/pause/reset.
 - Large remaining-time display and progress visualization.
 - Short completion chime.
@@ -117,6 +118,8 @@ Persist only lightweight preferences when localStorage is available:
 - Timer preset/custom duration.
 - Wake lock preference.
 
+Validate stored preferences individually before initializing the controls. Preserve valid preferences and normalize out-of-range values or restore the field's default.
+
 Do not persist microphone permission, device IDs as a hard requirement, audio buffers, or recordings.
 
 ## 11. Privacy and security
@@ -133,6 +136,8 @@ Do not persist microphone permission, device IDs as a hard requirement, audio bu
 - No marketing-heavy hero slogan.
 - Mobile-first from 320px upward.
 - Smartphone controls should have comfortable touch targets, bottom safe-area spacing, and app-like hierarchy.
+- At 680px and below, show notices in the header and keep the bottom navigation selection in sync with the visible section, including the end of Practice.
+- Localize TAP results and accessible names for input sensitivity, BPM adjustments and navigation in both languages.
 - Header language and help controls remain visually minimal with transparent backgrounds.
 - Visible focus states and keyboard-accessible controls.
 - `aria-live` for permission, tuner, recorder, and timer status where appropriate.
